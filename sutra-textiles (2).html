@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SUTRA — Woven with Heritage</title>
+<meta name="description" content="SUTRA — premium cotton fabrics, silk sarees, dress materials, home textiles & traditional clothing." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy: { DEFAULT:'#0B1E3D', 50:'#EEF1F6', 100:'#D6DCE9', 200:'#AAB6D0', 300:'#7E90B7', 400:'#4E6291', 500:'#0B1E3D', 600:'#0A1A36', 700:'#08152B', 800:'#060F20', 900:'#040A16' },
+          gold: { DEFAULT:'#C6A15B', 50:'#FBF6EC', 100:'#F3E6C8', 200:'#E8D2A0', 300:'#DCBE79', 400:'#D1AE68', 500:'#C6A15B', 600:'#A9834A', 700:'#87683B', 800:'#654D2C', 900:'#42331D' },
+          ivory: '#FBF7F0',
+          blush: '#E9C9C4',
+          sage: '#C9D2C0',
+          ink: '#1B1B1F'
+        },
+        fontFamily: {
+          display: ['"Cormorant Garamond"','serif'],
+          body: ['"Jost"','sans-serif']
+        },
+        boxShadow: {
+          gold: '0 10px 40px -10px rgba(198,161,91,0.45)',
+          navy: '0 20px 60px -20px rgba(11,30,61,0.5)'
+        }
+      }
+    }
+  }
+</script>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+  :root{
+    --navy:#0B1E3D; --navy-deep:#081527; --gold:#C6A15B; --gold-light:#E8D2A0;
+    --ivory:#FBF7F0; --blush:#E9C9C4; --sage:#C9D2C0; --ink:#1B1B1F;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ font-family:'Jost',sans-serif; background:var(--ivory); color:var(--ink); overflow-x:hidden; }
+  h1,h2,h3,h4,.font-display{ font-family:'Cormorant Garamond', serif; }
+  ::selection{ background:var(--gold); color:#fff; }
+
+  /* thin gold scrollbar */
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--ivory); }
+  ::-webkit-scrollbar-thumb{ background:linear-gradient(var(--gold),var(--navy)); border-radius:10px; }
+
+  /* ============ LOADER — weaving threads ============ */
+  #loader{ position:fixed; inset:0; z-index:9999; background:var(--navy);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:22px;
+    transition:opacity .8s ease, visibility .8s ease; }
+  #loader.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loom-line{ stroke:var(--gold); stroke-width:1.6; fill:none; stroke-dasharray:340; stroke-dashoffset:340;
+    animation:loomDraw 1.8s cubic-bezier(.65,0,.35,1) infinite; }
+  .loom-line.l2{ stroke:var(--gold-light); animation-delay:.15s; opacity:.75; }
+  .loom-line.l3{ stroke:#fff; animation-delay:.3s; opacity:.45; }
+  @keyframes loomDraw{ 0%{ stroke-dashoffset:340; } 55%{ stroke-dashoffset:0; } 100%{ stroke-dashoffset:-340; } }
+  .loader-word{ font-family:'Cormorant Garamond',serif; letter-spacing:.35em; color:var(--gold-light);
+    font-size:14px; text-transform:uppercase; opacity:.85; }
+
+  /* ============ Cursor glow + floating fabric pattern ============ */
+  #cursorGlow{ position:fixed; top:0; left:0; width:420px; height:420px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(198,161,91,0.16) 0%, rgba(198,161,91,0.05) 40%, transparent 70%);
+    transform:translate(-50%,-50%); z-index:5; mix-blend-mode:multiply; will-change:transform; }
+  #fabricBg{ position:fixed; inset:-10%; z-index:0; pointer-events:none; opacity:.5;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(11,30,61,0.035) 0 2px, transparent 2px 14px),
+      repeating-linear-gradient(-45deg, rgba(198,161,91,0.035) 0 2px, transparent 2px 14px);
+    animation:driftBg 40s linear infinite; }
+  @keyframes driftBg{ 0%{ transform:translate(0,0); } 100%{ transform:translate(60px,60px); } }
+
+  /* ============ Scroll reveal ============ */
+  .reveal{ opacity:0; transform:translateY(36px); }
+
+  /* ============ Signature gold thread divider ============ */
+  .thread-divider{ position:relative; height:2px; background:linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
+  .thread-divider::before{ content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; border-radius:50%;
+    background:var(--gold); transform:translate(-50%,-50%) rotate(45deg); }
+
+  /* ============ Product card tilt ============ */
+  .tilt-wrap{ perspective:1200px; }
+  .tilt-card{ transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; transform-style:preserve-3d; will-change:transform; }
+  .tilt-card:hover{ box-shadow:0 30px 60px -20px rgba(11,30,61,0.35); }
+  .swatch{ position:relative; overflow:hidden; }
+  .swatch::after{ content:''; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(115deg, rgba(255,255,255,0.16) 0 2px, transparent 2px 8px),
+                      repeating-linear-gradient(25deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 9px);
+    mix-blend-mode:overlay; }
+  .swatch img, .swatch .shine{ transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+  .tilt-card:hover .swatch-img{ transform:scale(1.12); }
+  .shine{ position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 60%);
+    transform:translateX(-120%); }
+  .tilt-card:hover .shine{ transform:translateX(120%); transition:transform .9s ease; }
+
+  /* ============ Magnetic buttons ============ */
+  .magnetic{ display:inline-flex; will-change:transform; transition:transform .25s cubic-bezier(.2,.8,.2,1); }
+
+  /* ============ Buttons ============ */
+  .btn-gold{ background:var(--gold); color:var(--navy); font-weight:600; letter-spacing:.03em; }
+  .btn-gold:hover{ background:var(--gold-light); }
+  .btn-navy{ background:var(--navy); color:var(--ivory); }
+  .btn-navy:hover{ background:#122c56; }
+  .btn-outline{ border:1px solid var(--gold); color:var(--gold); }
+  .btn-outline:hover{ background:var(--gold); color:var(--navy); }
+
+  /* ============ Cart bounce icon ============ */
+  @keyframes bounceIcon{ 0%,100%{ transform:scale(1); } 30%{ transform:scale(1.35) rotate(-8deg); } 55%{ transform:scale(.92) rotate(4deg); } 75%{ transform:scale(1.08); } }
+  .bounce{ animation:bounceIcon .55s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes popCount{ 0%{ transform:scale(0.4); opacity:0;} 60%{ transform:scale(1.3); opacity:1;} 100%{ transform:scale(1);} }
+  .pop{ animation:popCount .35s ease; }
+
+  /* ============ Toast ============ */
+  #toastWrap{ position:fixed; top:96px; right:20px; z-index:9000; display:flex; flex-direction:column; gap:12px; width:min(92vw,360px); }
+  .toast{ background:#fff; border:1px solid rgba(198,161,91,0.35); border-radius:14px; box-shadow:0 20px 50px -15px rgba(11,30,61,.4);
+    display:flex; gap:12px; padding:12px; overflow:hidden; position:relative;
+    transform:translateX(120%); opacity:0; transition:transform .5s cubic-bezier(.2,.9,.25,1), opacity .5s ease; }
+  .toast.show{ transform:translateX(0); opacity:1; }
+  .toast .bar{ position:absolute; left:0; bottom:0; height:3px; background:var(--gold); width:100%; transform-origin:left; animation:toastBar 4s linear forwards; }
+  @keyframes toastBar{ from{ transform:scaleX(1);} to{ transform:scaleX(0);} }
+
+  /* ============ Mega menu ============ */
+  .mega-panel{ opacity:0; visibility:hidden; transform:translateY(8px); transition:all .3s ease; }
+  .mega-parent:hover .mega-panel, .mega-panel.force-open{ opacity:1; visibility:visible; transform:translateY(0); }
+
+  /* ============ Drawers ============ */
+  .drawer{ transform:translateX(100%); transition:transform .45s cubic-bezier(.2,.85,.25,1); }
+  .drawer.open{ transform:translateX(0); }
+  .overlay{ opacity:0; pointer-events:none; transition:opacity .35s ease; }
+  .overlay.open{ opacity:1; pointer-events:auto; }
+
+  /* ============ Modal ============ */
+  .modal{ opacity:0; pointer-events:none; transition:opacity .35s ease; }
+  .modal.open{ opacity:1; pointer-events:auto; }
+  .modal .modal-box{ transform:translateY(30px) scale(.97); transition:transform .4s cubic-bezier(.2,.85,.25,1); }
+  .modal.open .modal-box{ transform:translateY(0) scale(1); }
+
+  /* ============ Testimonials ============ */
+  #testiTrack{ transition:transform .6s cubic-bezier(.2,.85,.25,1); }
+
+  /* ============ 3D fabric preview ============ */
+  .fab-preview{ perspective:900px; }
+  .fab-inner{ transition:transform .12s ease-out; transform-style:preserve-3d; }
+
+  /* ============ misc ============ */
+  .num-tab{ font-variant-numeric: tabular-nums; }
+  .star{ color:var(--gold); }
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  .skeleton{ background:linear-gradient(90deg, #eee 25%, #f6f6f6 37%, #eee 63%); background-size:400% 100%; animation:shimmer 1.4s ease infinite; }
+  @keyframes shimmer{ 0%{ background-position:100% 0;} 100%{ background-position:0 0;} }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body class="bg-ivory text-ink antialiased">
+
+<!-- ================= LOADER ================= -->
+<div id="loader">
+  <svg width="220" height="90" viewBox="0 0 220 90">
+    <path class="loom-line" d="M10,45 C50,10 70,80 110,45 C150,10 170,80 210,45"/>
+    <path class="loom-line l2" d="M10,45 C50,80 70,10 110,45 C150,80 170,10 210,45"/>
+    <path class="loom-line l3" d="M10,45 L210,45"/>
+  </svg>
+  <div class="loader-word">Weaving your experience</div>
+</div>
+
+<div id="cursorGlow"></div>
+<div id="fabricBg"></div>
+
+<!-- ================= TOASTS ================= -->
+<div id="toastWrap"></div>
+
+<!-- ================= HEADER ================= -->
+<header id="siteHeader" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-2 shrink-0">
+        <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5" stroke="#C6A15B" stroke-width="1.2" fill="none"/><path d="M6,15 C10,7 14,23 15,15 C16,7 20,23 24,15" stroke="#C6A15B" stroke-width="1.2" fill="none"/></svg>
+        <span class="font-display text-2xl md:text-3xl tracking-[0.18em] header-text">SUTRA</span>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden lg:flex items-center gap-9 header-text">
+        <div class="mega-parent relative py-8">
+          <button class="flex items-center gap-1 text-sm tracking-wide font-medium">Categories
+            <svg width="10" height="10" viewBox="0 0 10 10" class="mt-0.5"><path d="M1,3 L5,7 L9,3" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+          </button>
+          <div class="mega-panel absolute left-1/2 -translate-x-1/2 top-full mt-0 w-[720px] bg-white rounded-b-2xl shadow-navy border-t-2 border-gold p-8 grid grid-cols-5 gap-5">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <a href="#products" data-filter-link="cotton" class="cat-link text-sm tracking-wide font-medium hover:text-gold transition">Cotton Fabrics</a>
+        <a href="#products" data-filter-link="silk" class="cat-link text-sm tracking-wide font-medium hover:text-gold transition">Silk Sarees</a>
+        <a href="#products" data-filter-link="home" class="cat-link text-sm tracking-wide font-medium hover:text-gold transition">Home Textiles</a>
+        <a href="#testimonials" class="text-sm tracking-wide font-medium hover:text-gold transition">Reviews</a>
+      </nav>
+
+      <!-- Right icons -->
+      <div class="flex items-center gap-2 md:gap-4">
+        <!-- search -->
+        <div class="relative hidden md:block">
+          <input id="searchInput" type="text" placeholder="Search fabrics, sarees…" class="w-52 lg:w-64 bg-white/90 focus:bg-white border border-navy/10 rounded-full pl-10 pr-4 py-2 text-sm placeholder:text-navy/40 transition" />
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/50" width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div id="searchSuggest" class="hidden absolute top-full mt-2 left-0 w-full bg-white rounded-xl shadow-navy border border-navy/10 overflow-hidden z-50"></div>
+        </div>
+        <button id="mobileSearchBtn" class="md:hidden icon-btn header-text" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        <button id="accountBtn" class="icon-btn header-text relative" aria-label="Account">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c1.8-4 4.8-6 8-6s6.2 2 8 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+
+        <button id="wishlistBtn" class="icon-btn header-text relative" aria-label="Wishlist">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.35-9.5-8.8C.7 7.6 2.4 4 6 4c2 0 3.4 1 6 3.4C14.6 5 16 4 18 4c3.6 0 5.3 3.6 3.5 7.2C19 15.65 12 20 12 20z" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span id="wishlistCount" class="count-badge">0</span>
+        </button>
+
+        <button id="cartBtn" class="icon-btn header-text relative" aria-label="Cart">
+          <svg id="cartIcon" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h2l2.4 12.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 9H6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="22" r="1.4" fill="currentColor"/><circle cx="18" cy="22" r="1.4" fill="currentColor"/></svg>
+          <span id="cartCount" class="count-badge">0</span>
+        </button>
+
+        <button id="menuBtn" class="icon-btn header-text lg:hidden" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- mobile search -->
+    <div id="mobileSearchWrap" class="hidden md:hidden pb-4">
+      <input id="searchInputMobile" type="text" placeholder="Search fabrics, sarees…" class="w-full bg-white border border-navy/10 rounded-full px-4 py-2.5 text-sm" />
+    </div>
+  </div>
+  <!-- mobile nav drawer -->
+  <div id="mobileNav" class="lg:hidden fixed inset-0 top-20 bg-navy text-ivory translate-x-full transition-transform duration-400 z-30 overflow-y-auto">
+    <div class="flex flex-col p-8 gap-6 font-display text-2xl">
+      <a href="#products" data-filter-link="all" class="cat-link">All Products</a>
+      <a href="#products" data-filter-link="cotton" class="cat-link">Cotton Fabrics</a>
+      <a href="#products" data-filter-link="silk" class="cat-link">Silk Sarees</a>
+      <a href="#products" data-filter-link="dress" class="cat-link">Dress Materials</a>
+      <a href="#products" data-filter-link="home" class="cat-link">Home Textiles</a>
+      <a href="#products" data-filter-link="traditional" class="cat-link">Traditional Clothing</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="#footer">Contact</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  #siteHeader .header-text{ color:#fff; }
+  #siteHeader.solid{ background:rgba(251,247,240,0.92); backdrop-filter:blur(10px); box-shadow:0 6px 30px -12px rgba(11,30,61,.25); }
+  #siteHeader.solid .header-text{ color:var(--navy); }
+  .icon-btn{ position:relative; padding:6px; }
+  .count-badge{ position:absolute; top:-2px; right:-4px; background:var(--gold); color:var(--navy); font-size:10px; font-weight:700;
+    width:17px; height:17px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+</style>
+
+<!-- ================= HERO ================= -->
+<section id="home" class="relative min-h-screen flex items-center overflow-hidden bg-navy">
+  <div id="heroLayer1" class="absolute -top-24 -right-24 w-[560px] h-[560px] rounded-full opacity-25" style="background:radial-gradient(circle, var(--gold) 0%, transparent 70%)"></div>
+  <div id="heroLayer2" class="absolute bottom-0 left-0 w-[480px] h-[480px] rounded-full opacity-20" style="background:radial-gradient(circle, var(--blush) 0%, transparent 70%)"></div>
+
+  <svg id="heroDrape" class="absolute right-0 top-0 h-full w-[52%] opacity-90 hidden md:block" viewBox="0 0 500 900" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="drapeG1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#C6A15B"/><stop offset="100%" stop-color="#0B1E3D"/>
+      </linearGradient>
+      <linearGradient id="drapeG2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#E9C9C4"/><stop offset="100%" stop-color="#C6A15B"/>
+      </linearGradient>
+    </defs>
+    <path d="M120,0 C40,180 260,260 160,460 C60,660 300,760 200,900 L500,900 L500,0 Z" fill="url(#drapeG1)" opacity="0.55"/>
+    <path d="M260,0 C180,200 400,320 300,520 C220,700 440,780 360,900 L500,900 L500,0 Z" fill="url(#drapeG2)" opacity="0.35"/>
+    <g stroke="#FBF7F0" stroke-opacity="0.18" stroke-width="1">
+      <path d="M120,0 C40,180 260,260 160,460 C60,660 300,760 200,900"/>
+      <path d="M260,0 C180,200 400,320 300,520 C220,700 440,780 360,900"/>
+    </g>
+  </svg>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-5 lg:px-8 pt-28 pb-20 w-full grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <div class="reveal flex items-center gap-3 mb-6">
+        <span class="w-10 h-px bg-gold"></span>
+        <span class="text-gold text-xs tracking-[0.3em] uppercase">Since 1994 · Handloom Heritage</span>
+      </div>
+      <h1 class="reveal font-display text-ivory leading-[1.05] text-5xl sm:text-6xl lg:text-7xl mb-6">
+        Threads that <span class="italic text-gold">carry</span><br/> a heritage
+      </h1>
+      <p class="reveal text-ivory/70 text-base lg:text-lg max-w-md mb-9 leading-relaxed">
+        Hand-picked cotton, pure silk sarees, dress materials and home textiles — woven by master artisans, delivered to your door.
+      </p>
+      <div class="reveal flex flex-wrap items-center gap-4">
+        <button class="magnetic btn-gold px-10 py-5 rounded-full text-sm tracking-wide" data-scroll="#products">Explore Collection</button>
+        <button class="magnetic btn-outline px-10 py-5 rounded-full text-sm tracking-wide" data-scroll="#craft">Our Craft</button>
+      </div>
+    </div>
+
+    <div class="reveal relative hidden lg:flex justify-center items-center">
+      <svg width="420" height="420" viewBox="0 0 420 420">
+        <circle cx="210" cy="210" r="190" stroke="#C6A15B" stroke-opacity="0.35" fill="none" stroke-width="1"/>
+        <circle cx="210" cy="210" r="150" stroke="#C6A15B" stroke-opacity="0.5" fill="none" stroke-width="1" stroke-dasharray="4 8"/>
+        <g id="heroWeave" stroke="#E8D2A0" stroke-width="1.3" fill="none" opacity="0.9"></g>
+        <text x="210" y="220" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="26" fill="#FBF7F0">est. woven daily</text>
+      </svg>
+    </div>
+  </div>
+
+  <button data-scroll="#stats" class="absolute bottom-8 left-1/2 -translate-x-1/2 text-ivory/70 flex flex-col items-center gap-2 text-[11px] tracking-[0.25em] uppercase">
+    Scroll
+    <span class="w-px h-10 bg-gradient-to-b from-gold to-transparent"></span>
+  </button>
+</section>
+
+<!-- ================= CATEGORY SHOWCASE ================= -->
+<section id="craft" class="py-24 bg-ivory relative">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="reveal text-center max-w-xl mx-auto mb-14">
+      <span class="text-gold text-xs tracking-[0.3em] uppercase">Shop by Category</span>
+      <h2 class="font-display text-4xl md:text-5xl text-navy mt-3">Every Thread Tells a Story</h2>
+    </div>
+    <div id="categoryGrid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5"></div>
+  </div>
+</section>
+
+<div class="thread-divider max-w-4xl mx-auto"></div>
+
+<!-- ================= PRODUCTS ================= -->
+<section id="products" class="py-24 bg-ivory">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="reveal text-center max-w-xl mx-auto mb-12">
+      <span class="text-gold text-xs tracking-[0.3em] uppercase">The Collection</span>
+      <h2 class="font-display text-4xl md:text-5xl text-navy mt-3">Featured Textiles</h2>
+    </div>
+
+    <div class="reveal flex flex-wrap items-center justify-between gap-4 mb-10 bg-white rounded-2xl p-4 shadow-sm border border-navy/5">
+      <div id="chipRow" class="flex flex-wrap gap-2"></div>
+      <div class="flex items-center gap-3 ml-auto">
+        <label class="text-xs text-navy/50 hidden sm:block">Max ₹<span id="priceLabel">8000</span></label>
+        <input id="priceRange" type="range" min="500" max="8000" step="100" value="8000" class="w-28 accent-gold" />
+        <select id="sortSelect" class="text-sm border border-navy/10 rounded-full px-3 py-2 bg-white">
+          <option value="featured">Featured</option>
+          <option value="lowhigh">Price: Low to High</option>
+          <option value="highlow">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="productGrid" class="grid grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"></div>
+    <p id="noResults" class="hidden text-center text-navy/50 py-16 font-display text-2xl">No fabrics match your search — try another thread.</p>
+  </div>
+</section>
+
+<!-- ================= BANNER / PARALLAX ================= -->
+<section class="relative py-28 bg-navy overflow-hidden">
+  <div id="parallaxBand" class="absolute inset-0 opacity-25" style="background-image:repeating-linear-gradient(115deg, var(--gold) 0 2px, transparent 2px 40px)"></div>
+  <div class="relative max-w-4xl mx-auto text-center px-6">
+    <span class="text-gold text-xs tracking-[0.3em] uppercase">Handloom Promise</span>
+    <h2 class="reveal font-display text-4xl md:text-6xl text-ivory mt-4 leading-tight">Every yard, hand-checked.<br/><span class="italic text-gold">Every order, hand-packed.</span></h2>
+    <button class="magnetic btn-gold mt-9 px-10 py-5 rounded-full text-sm tracking-wide" id="notifyBtn">Enable Offer Notifications</button>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section id="testimonials" class="py-24 bg-ivory overflow-hidden">
+  <div class="max-w-3xl mx-auto px-5 text-center mb-14">
+    <span class="text-gold text-xs tracking-[0.3em] uppercase reveal">Word of Mouth</span>
+    <h2 class="font-display text-4xl md:text-5xl text-navy mt-3 reveal">From Our Patrons</h2>
+  </div>
+  <div class="relative max-w-3xl mx-auto px-8">
+    <div class="overflow-hidden">
+      <div id="testiTrack" class="flex"></div>
+    </div>
+    <button id="testiPrev" class="magnetic absolute -left-2 md:-left-10 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-navy flex items-center justify-center">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="#0B1E3D" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <button id="testiNext" class="magnetic absolute -right-2 md:-right-10 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-navy flex items-center justify-center">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="#0B1E3D" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <div id="testiDots" class="flex justify-center gap-2 mt-8"></div>
+  </div>
+</section>
+
+<!-- ================= NEWSLETTER ================= -->
+<section class="py-20 bg-white border-t border-navy/5">
+  <div class="max-w-2xl mx-auto text-center px-6 reveal">
+    <h3 class="font-display text-3xl md:text-4xl text-navy mb-3">Join the Inner Circle</h3>
+    <p class="text-navy/60 mb-7 text-sm">Early access to new weaves, festive collections & member-only pricing.</p>
+    <form id="newsletterForm" class="flex flex-col sm:flex-row gap-3 justify-center">
+      <input required type="email" placeholder="you@email.com" class="flex-1 sm:w-72 border border-navy/15 rounded-full px-5 py-3 text-sm" />
+      <button class="magnetic btn-navy rounded-full px-9 py-4 text-sm tracking-wide">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer id="footer" class="bg-navy text-ivory pt-20 pb-8">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
+    <div>
+      <span class="font-display text-2xl tracking-[0.18em]">SUTRA</span>
+      <p class="text-ivory/55 text-sm mt-4 leading-relaxed">Woven with heritage since 1994. Sourced ethically from handloom clusters across India.</p>
+    </div>
+    <div>
+      <h4 class="text-gold text-xs tracking-[0.25em] uppercase mb-4">Shop</h4>
+      <ul class="space-y-2.5 text-sm text-ivory/70">
+        <li><a href="#products" data-filter-link="cotton" class="cat-link hover:text-gold">Cotton Fabrics</a></li>
+        <li><a href="#products" data-filter-link="silk" class="cat-link hover:text-gold">Silk Sarees</a></li>
+        <li><a href="#products" data-filter-link="dress" class="cat-link hover:text-gold">Dress Materials</a></li>
+        <li><a href="#products" data-filter-link="home" class="cat-link hover:text-gold">Home Textiles</a></li>
+        <li><a href="#products" data-filter-link="traditional" class="cat-link hover:text-gold">Traditional Wear</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-gold text-xs tracking-[0.25em] uppercase mb-4">Support</h4>
+      <ul class="space-y-2.5 text-sm text-ivory/70">
+        <li>Shipping & Returns</li><li>Size Guide</li><li>Care Instructions</li><li>Track Order</li><li>Contact Us</li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-gold text-xs tracking-[0.25em] uppercase mb-4">Stay Connected</h4>
+      <p class="text-ivory/55 text-sm mb-4">hello@sutra-textiles.example<br/>+91 98765 43210</p>
+      <div class="flex gap-3">
+        <span class="w-9 h-9 rounded-full border border-ivory/20 flex items-center justify-center text-xs">IG</span>
+        <span class="w-9 h-9 rounded-full border border-ivory/20 flex items-center justify-center text-xs">FB</span>
+        <span class="w-9 h-9 rounded-full border border-ivory/20 flex items-center justify-center text-xs">PIN</span>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-8 border-t border-ivory/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/45">
+    <span>© 2026 SUTRA Textiles. All rights reserved.</span>
+    <span>Secure checkout · Visa · Mastercard · UPI · COD</span>
+  </div>
+</footer>
+
+<!-- ================= STATS ================= -->
+<section id="stats" class="relative bg-white py-16 border-t border-navy/5">
+  <div class="max-w-6xl mx-auto px-5 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+    <div class="reveal">
+      <div class="font-display text-5xl text-navy num-tab" data-count="1200" id="c2">0</div>
+      <div class="text-xs tracking-[0.2em] uppercase text-navy/50 mt-2">Unique Fabrics</div>
+    </div>
+    <div class="reveal">
+      <div class="font-display text-5xl text-navy num-tab" data-count="76000" id="c3">0</div>
+      <div class="text-xs tracking-[0.2em] uppercase text-navy/50 mt-2">Orders Delivered</div>
+    </div>
+    <div class="reveal">
+      <div class="font-display text-5xl text-navy num-tab" data-count="30" id="c4">0</div>
+      <div class="text-xs tracking-[0.2em] uppercase text-navy/50 mt-2">Years of Craft</div>
+    </div>
+    <div class="reveal">
+      <div class="font-display text-5xl text-navy num-tab" data-count="48000" id="c1">0</div>
+      <div class="text-xs tracking-[0.2em] uppercase text-navy/50 mt-2">Happy Customers</div>
+    </div>
+  </div>
+</section>
+
+<button id="backToTop" class="magnetic fixed bottom-6 left-6 w-11 h-11 rounded-full bg-navy text-gold shadow-navy flex items-center justify-center z-30 opacity-0 pointer-events-none transition-opacity">
+  <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<!-- ================= CART DRAWER ================= -->
+<div id="cartOverlay" class="overlay fixed inset-0 bg-navy/50 backdrop-blur-sm z-40"></div>
+<aside id="cartDrawer" class="drawer fixed top-0 right-0 h-full w-full sm:w-[420px] bg-ivory z-50 flex flex-col shadow-navy">
+  <div class="flex items-center justify-between px-6 py-5 border-b border-navy/10">
+    <h3 class="font-display text-2xl text-navy">Your Bag</h3>
+    <button data-close="cart" class="text-navy/60 hover:text-navy text-2xl leading-none">&times;</button>
+  </div>
+  <div id="cartItems" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+  <div class="px-6 py-5 border-t border-navy/10 bg-white">
+    <div class="flex justify-between text-sm mb-1 text-navy/60"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+    <div class="flex justify-between text-xs mb-4 text-navy/40"><span>Shipping</span><span>Calculated at checkout</span></div>
+    <button id="checkoutOpenBtn" class="magnetic w-full btn-gold rounded-full py-[1.125rem] text-sm tracking-wide">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<!-- ================= WISHLIST DRAWER ================= -->
+<div id="wishOverlay" class="overlay fixed inset-0 bg-navy/50 backdrop-blur-sm z-40"></div>
+<aside id="wishDrawer" class="drawer fixed top-0 right-0 h-full w-full sm:w-[420px] bg-ivory z-50 flex flex-col shadow-navy">
+  <div class="flex items-center justify-between px-6 py-5 border-b border-navy/10">
+    <h3 class="font-display text-2xl text-navy">Wishlist</h3>
+    <button data-close="wish" class="text-navy/60 hover:text-navy text-2xl leading-none">&times;</button>
+  </div>
+  <div id="wishItems" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+</aside>
+
+<!-- ================= LOGIN / REGISTER MODAL ================= -->
+<div id="authModal" class="modal fixed inset-0 z-[60] flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-navy/60 backdrop-blur-sm" data-close="auth"></div>
+  <div class="modal-box relative bg-white w-full max-w-md rounded-2xl p-8 shadow-navy">
+    <button data-close="auth" class="absolute top-4 right-5 text-navy/50 hover:text-navy text-2xl leading-none">&times;</button>
+    <div class="flex gap-6 mb-6 border-b border-navy/10">
+      <button data-authtab="login" class="auth-tab pb-3 text-sm font-medium border-b-2 border-gold text-navy">Sign In</button>
+      <button data-authtab="register" class="auth-tab pb-3 text-sm font-medium border-b-2 border-transparent text-navy/40">Create Account</button>
+    </div>
+    <form id="loginForm" class="space-y-4">
+      <input required type="email" placeholder="Email address" class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+      <input required type="password" placeholder="Password" class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+      <button class="magnetic w-full btn-navy rounded-full py-4 text-sm tracking-wide">Sign In</button>
+      <p class="text-xs text-center text-navy/40">Demo auth — any email & password works.</p>
+    </form>
+    <form id="registerForm" class="space-y-4 hidden" novalidate>
+      <div>
+        <input id="regName" required type="text" placeholder="Full name" pattern="[A-Za-z ]+" title="Letters and spaces only"
+          class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <p class="errMsg hidden text-xs text-red-500 mt-1">Name can only contain letters and spaces.</p>
+      </div>
+      <div>
+        <input id="regPhone" required type="tel" placeholder="Phone number" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="10 digit phone number"
+          class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <p class="errMsg hidden text-xs text-red-500 mt-1">Phone number must be exactly 10 digits.</p>
+      </div>
+      <div>
+        <input id="regEmail" required type="email" placeholder="Email address" class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <p class="errMsg hidden text-xs text-red-500 mt-1">Please enter a valid email address.</p>
+      </div>
+      <div>
+        <input id="regPassword" required type="password" placeholder="Create password" minlength="6" class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <p class="errMsg hidden text-xs text-red-500 mt-1">Password must be at least 6 characters.</p>
+      </div>
+      <button class="magnetic w-full btn-gold rounded-full py-4 text-sm tracking-wide">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= QUICK VIEW MODAL ================= -->
+<div id="quickViewModal" class="modal fixed inset-0 z-[60] flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-navy/60 backdrop-blur-sm" data-close="quickview"></div>
+  <div class="modal-box relative bg-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-navy max-h-[92vh] overflow-y-auto">
+    <button data-close="quickview" class="absolute top-4 right-5 z-10 text-navy/50 hover:text-navy text-2xl leading-none bg-white/80 rounded-full w-8 h-8 flex items-center justify-center">&times;</button>
+    <div class="grid md:grid-cols-2">
+      <div class="p-8 bg-ivory flex flex-col items-center justify-center">
+        <div id="qvPreview" class="fab-preview w-full max-w-sm aspect-square rounded-2xl overflow-hidden relative cursor-grab">
+          <div id="qvSwatch" class="fab-inner swatch w-full h-full relative"><div class="shine"></div></div>
+        </div>
+        <p class="text-[11px] text-navy/40 mt-3 tracking-wide uppercase">Drag to rotate fabric preview</p>
+      </div>
+      <div class="p-8">
+        <span id="qvCategory" class="text-gold text-xs tracking-[0.25em] uppercase"></span>
+        <h3 id="qvName" class="font-display text-3xl text-navy mt-2 mb-2"></h3>
+        <div id="qvRating" class="flex items-center gap-2 mb-4 text-sm"></div>
+        <div class="flex items-baseline gap-3 mb-5">
+          <span id="qvPrice" class="font-display text-3xl text-navy"></span>
+          <span id="qvOldPrice" class="text-navy/40 line-through text-sm"></span>
+        </div>
+        <p id="qvDesc" class="text-sm text-navy/60 leading-relaxed mb-5"></p>
+        <ul id="qvDetails" class="text-sm text-navy/60 space-y-1.5 mb-6 list-disc list-inside"></ul>
+
+        <div class="flex items-center gap-4 mb-6">
+          <div class="flex items-center border border-navy/15 rounded-full">
+            <button id="qvMinus" class="w-9 h-9 flex items-center justify-center text-navy/60">−</button>
+            <span id="qvQty" class="w-8 text-center text-sm">1</span>
+            <button id="qvPlus" class="w-9 h-9 flex items-center justify-center text-navy/60">+</button>
+          </div>
+          <button id="qvAddCart" class="magnetic flex-1 btn-gold rounded-full py-4 text-sm tracking-wide">Add to Bag</button>
+          <button id="qvWishBtn" class="magnetic w-11 h-11 rounded-full border border-navy/15 flex items-center justify-center shrink-0" aria-label="Wishlist">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.35-9.5-8.8C.7 7.6 2.4 4 6 4c2 0 3.4 1 6 3.4C14.6 5 16 4 18 4c3.6 0 5.3 3.6 3.5 7.2C19 15.65 12 20 12 20z" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+        </div>
+
+        <div class="flex gap-6 border-b border-navy/10 mb-4">
+          <button data-qvtab="desc" class="qv-tab pb-3 text-sm font-medium border-b-2 border-gold text-navy">Details</button>
+          <button data-qvtab="reviews" class="qv-tab pb-3 text-sm font-medium border-b-2 border-transparent text-navy/40">Reviews</button>
+        </div>
+        <div id="qvPaneDetails" class="text-sm text-navy/60 leading-relaxed">Handcrafted using traditional handloom techniques. Pre-washed, colorfast, and finished for daily comfort. Ethically sourced from artisan clusters.</div>
+        <div id="qvPaneReviews" class="hidden space-y-4 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHECKOUT MODAL ================= -->
+<div id="checkoutModal" class="modal fixed inset-0 z-[60] flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-navy/60 backdrop-blur-sm" data-close="checkout"></div>
+  <div class="modal-box relative bg-white w-full max-w-2xl rounded-2xl p-8 shadow-navy max-h-[92vh] overflow-y-auto">
+    <button data-close="checkout" class="absolute top-4 right-5 text-navy/50 hover:text-navy text-2xl leading-none">&times;</button>
+
+    <div id="checkoutSteps" class="flex items-center justify-center gap-3 mb-8 text-xs tracking-wide">
+      <span class="step-dot active" data-step="1">1. Shipping</span>
+      <span class="w-6 h-px bg-navy/20"></span>
+      <span class="step-dot" data-step="2">2. Payment</span>
+      <span class="w-6 h-px bg-navy/20"></span>
+      <span class="step-dot" data-step="3">3. Review</span>
+    </div>
+
+    <div id="coStep1" class="co-step space-y-4">
+      <h3 class="font-display text-2xl text-navy mb-1">Shipping Details</h3>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <input id="coName" required type="text" placeholder="Full name" pattern="[A-Za-z ]+" title="Letters and spaces only" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <input id="coPhone" required type="tel" placeholder="Phone number" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="10 digit phone number" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+      </div>
+      <input id="coAddress" required type="text" placeholder="Address" class="w-full border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+      <div class="grid sm:grid-cols-3 gap-4">
+        <input id="coCity" required type="text" placeholder="City" pattern="[A-Za-z ]+" title="Letters and spaces only" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <input id="coState" required type="text" placeholder="State" pattern="[A-Za-z ]+" title="Letters and spaces only" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <input id="coPin" required type="text" placeholder="PIN Code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" title="6 digit PIN code" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+      </div>
+      <button class="co-next magnetic btn-navy rounded-full px-10 py-4 text-sm tracking-wide float-right">Continue to Payment</button>
+    </div>
+
+    <div id="coStep2" class="co-step space-y-4 hidden">
+      <h3 class="font-display text-2xl text-navy mb-1">Payment Method</h3>
+      <label class="flex items-center gap-3 border border-navy/15 rounded-lg px-4 py-3 text-sm cursor-pointer">
+        <input type="radio" name="pay" checked /> Credit / Debit Card
+      </label>
+      <div class="grid sm:grid-cols-2 gap-4 pl-2">
+        <input id="coCardNumber" type="text" placeholder="Card number" inputmode="numeric" maxlength="16" pattern="[0-9]{16}" title="16 digit card number" class="border border-navy/15 rounded-lg px-4 py-3 text-sm sm:col-span-2" />
+        <input id="coExpiry" type="text" placeholder="MM/YY" inputmode="numeric" maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}" title="MM/YY" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+        <input id="coCvv" type="text" placeholder="CVV" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" title="3 digit CVV" class="border border-navy/15 rounded-lg px-4 py-3 text-sm" />
+      </div>
+      <label class="flex items-center gap-3 border border-navy/15 rounded-lg px-4 py-3 text-sm cursor-pointer">
+        <input type="radio" name="pay" /> UPI
+      </label>
+      <label class="flex items-center gap-3 border border-navy/15 rounded-lg px-4 py-3 text-sm cursor-pointer">
+        <input type="radio" name="pay" /> Cash on Delivery
+      </label>
+      <div class="flex justify-between mt-4">
+        <button class="co-back text-sm text-navy/50">&larr; Back</button>
+        <button class="co-next magnetic btn-navy rounded-full px-10 py-4 text-sm tracking-wide">Review Order</button>
+      </div>
+    </div>
+
+    <div id="coStep3" class="co-step hidden">
+      <h3 class="font-display text-2xl text-navy mb-4">Review Your Order</h3>
+      <div id="coReviewItems" class="space-y-3 mb-4 max-h-52 overflow-y-auto pr-1"></div>
+      <div class="border-t border-navy/10 pt-4 space-y-1 text-sm">
+        <div class="flex justify-between text-navy/60"><span>Subtotal</span><span id="coSubtotal">₹0</span></div>
+        <div class="flex justify-between text-navy/60"><span>Shipping</span><span>₹99</span></div>
+        <div class="flex justify-between font-medium text-navy text-base mt-2"><span>Total</span><span id="coTotal">₹0</span></div>
+      </div>
+      <div class="flex justify-between mt-6">
+        <button class="co-back text-sm text-navy/50">&larr; Back</button>
+        <button id="placeOrderBtn" class="magnetic btn-gold rounded-full px-10 py-4 text-sm tracking-wide">Place Order</button>
+      </div>
+    </div>
+
+    <div id="coSuccess" class="hidden text-center py-8">
+      <svg width="90" height="90" viewBox="0 0 90 90" class="mx-auto mb-5">
+        <circle cx="45" cy="45" r="42" stroke="#C6A15B" stroke-width="2" fill="none"/>
+        <path id="successCheck" d="M25,46 L39,60 L66,30" stroke="#0B1E3D" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="70" stroke-dashoffset="70"/>
+      </svg>
+      <h3 class="font-display text-3xl text-navy mb-2">Order Confirmed</h3>
+      <p class="text-navy/60 text-sm mb-6">Your fabrics are being hand-packed. A confirmation has been sent to your email.</p>
+      <button data-close="checkout" class="magnetic btn-navy rounded-full px-10 py-4 text-sm tracking-wide">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .step-dot{ color:var(--navy); opacity:.35; }
+  .step-dot.active{ opacity:1; color:var(--gold); font-weight:600; }
+</style>
+
+<script>
+/* ============================================================
+   SUTRA — Demo storefront logic (vanilla JS)
+   Note: cart / wishlist / auth are in-memory only (no backend).
+   ============================================================ */
+(function(){
+  "use strict";
+
+  /* ---------- Helpers ---------- */
+  const $  = (s, ctx=document) => ctx.querySelector(s);
+  const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+  const fmt = n => '₹' + n.toLocaleString('en-IN');
+
+  /* ---------- Category meta ---------- */
+  const CATEGORIES = [
+    { key:'cotton',      label:'Cotton Fabrics',      blurb:'Breathable handloom cotton, by the metre.', g:['#E8D2A0','#0B1E3D'] },
+    { key:'silk',        label:'Silk Sarees',         blurb:'Pure Kanjivaram, Banarasi & Tussar silk.',   g:['#C6A15B','#5B1F32'] },
+    { key:'dress',       label:'Dress Materials',     blurb:'Unstitched sets for your next tailored look.', g:['#E9C9C4','#7E90B7'] },
+    { key:'home',        label:'Home Textiles',       blurb:'Bedsheets, curtains, cushions & table linen.', g:['#C9D2C0','#0B1E3D'] },
+    { key:'traditional', label:'Traditional Clothing',blurb:'Kurtas, dhotis & festive wear, ready to ship.', g:['#DCBE79','#42331D'] },
+  ];
+  const catLabel = k => (CATEGORIES.find(c=>c.key===k)||{}).label || k;
+
+  /* ---------- Product data ---------- */
+  const PRODUCTS = [
+    {id:1,  cat:'cotton', name:'Handloom Cambric Cotton', price:890,  old:1100, rating:4.6, reviews:128, pattern:'stripe', g:['#F3E6C8','#0B1E3D'], badge:'Bestseller', desc:'A crisp, breathable cambric cotton woven on traditional pit looms — perfect for shirting and everyday kurtas.', details:['100% pure cotton','44 inch width','Pre-shrunk & colorfast','Sold per metre']},
+    {id:2,  cat:'cotton', name:'Mul Mul Cotton Voile', price:650,  old:null, rating:4.8, reviews:94, pattern:'dot', g:['#FBF7F0','#C6A15B'], badge:'New', desc:'Feather-light mul mul cotton with a soft drape, ideal for summer wear and baby textiles.', details:['Ultra-soft handwoven mul mul','36 inch width','Breathable & lightweight','Sold per metre']},
+    {id:3,  cat:'cotton', name:'Block Print Cotton', price:780,  old:950, rating:4.5, reviews:76, pattern:'floral', g:['#E9C9C4','#0B1E3D'], badge:null, desc:'Hand block-printed cotton from Bagru artisans, featuring an heirloom floral motif.', details:['Natural vegetable dyes','Hand block printed','44 inch width','Sold per metre']},
+    {id:4,  cat:'cotton', name:'Khadi Cotton Weave', price:1050, old:null, rating:4.7, reviews:61, pattern:'weave', g:['#D6DCE9','#0B1E3D'], badge:null, desc:'Certified khadi cotton, spun and woven entirely by hand — supporting rural artisan cooperatives.', details:['Certified handspun khadi','42 inch width','Naturally textured weave','Sold per metre']},
+
+    {id:5,  cat:'silk', name:'Kanjivaram Silk Saree', price:6800, old:8200, rating:4.9, reviews:212, pattern:'weave', g:['#C6A15B','#5B1F32'], badge:'Bestseller', desc:'A classic Kanjivaram silk saree with a temple border, hand-woven in Tamil Nadu with real zari.', details:['Pure mulberry silk','Contrast zari border','6.3m with blouse piece','Dry clean only']},
+    {id:6,  cat:'silk', name:'Banarasi Silk Saree', price:7400, old:null, rating:4.9, reviews:180, pattern:'floral', g:['#E8D2A0','#42331D'], badge:'Limited', desc:'Intricately brocaded Banarasi silk saree woven with a Mughal-inspired floral jaal.', details:['Pure Banarasi silk','Gold zari brocade','6.3m with blouse piece','Dry clean only']},
+    {id:7,  cat:'silk', name:'Tussar Silk Saree', price:3900, old:4600, rating:4.6, reviews:97, pattern:'dot', g:['#DCBE79','#0B1E3D'], badge:null, desc:'Earthy Tussar silk with a natural sheen and hand-painted Madhubani motifs.', details:['Pure Tussar silk','Hand-painted motifs','6.2m with blouse piece','Dry clean recommended']},
+    {id:8,  cat:'silk', name:'Mysore Silk Saree', price:5200, old:null, rating:4.7, reviews:143, pattern:'stripe', g:['#C6A15B','#0B1E3D'], badge:'New', desc:'Lightweight Mysore crepe silk saree, finished with a gold zari border for effortless elegance.', details:['Pure crepe silk','Gold zari border','5.5m saree','Dry clean only']},
+
+    {id:9,  cat:'dress', name:'Chanderi Dress Set', price:2200, old:2600, rating:4.5, reviews:58, pattern:'floral', g:['#E9C9C4','#C6A15B'], badge:null, desc:'Unstitched Chanderi cotton-silk dress material with matching dupatta, ready for tailoring.', details:['Top, bottom & dupatta set','Chanderi cotton-silk blend','Hand block printed','Dry clean recommended']},
+    {id:10, cat:'dress', name:'Cotton Kurti Fabric Set', price:1350, old:null, rating:4.4, reviews:41, pattern:'dot', g:['#F3E6C8','#7E90B7'], badge:null, desc:'Soft cotton kurti fabric with self-design weave, sold with matching bottom fabric.', details:['Top & bottom set','100% cotton','2.5m + 2.5m','Machine washable']},
+    {id:11, cat:'dress', name:'Georgette Dress Material', price:1900, old:2200, rating:4.3, reviews:33, pattern:'stripe', g:['#D6DCE9','#5B1F32'], badge:null, desc:'Flowy georgette dress material with delicate embroidery, perfect for evening wear.', details:['Top, bottom & dupatta','Embroidered georgette','Party wear finish','Dry clean only']},
+    {id:12, cat:'dress', name:'Linen Blend Suit Piece', price:1650, old:null, rating:4.6, reviews:49, pattern:'weave', g:['#C9D2C0','#0B1E3D'], badge:'New', desc:'Breathable linen-cotton blend suit piece with a subtle self-texture weave.', details:['Linen-cotton blend','Top & bottom set','Breathable weave','Dry clean recommended']},
+
+    {id:13, cat:'home', name:'Jaipuri Cotton Bedsheet', price:1450, old:1750, rating:4.7, reviews:167, pattern:'floral', g:['#E8D2A0','#0B1E3D'], badge:'Bestseller', desc:'King-size Jaipuri hand block-printed cotton bedsheet set with two pillow covers.', details:['King size 90x108 in','2 pillow covers included','100% cotton','Machine washable']},
+    {id:14, cat:'home', name:'Linen Curtain Pair', price:2100, old:null, rating:4.5, reviews:52, pattern:'stripe', g:['#F3E6C8','#7E90B7'], badge:null, desc:'A pair of soft-drape linen curtains that filter light beautifully while adding texture.', details:['Set of 2 panels','54x84 inch each','Linen-cotton blend','Machine washable']},
+    {id:15, cat:'home', name:'Handwoven Table Runner', price:680,  old:820, rating:4.4, reviews:38, pattern:'weave', g:['#C9D2C0','#42331D'], badge:null, desc:'A handwoven cotton table runner with tasselled edges, adding warmth to any table setting.', details:['13x72 inch','100% cotton','Tasselled edges','Hand wash']},
+    {id:16, cat:'home', name:'Silk-Cotton Cushion Covers', price:590,  old:null, rating:4.6, reviews:71, pattern:'dot', g:['#E9C9C4','#C6A15B'], badge:'New', desc:'Set of two silk-cotton cushion covers with a subtle sheen, sized for standard cushions.', details:['Set of 2, 16x16 inch','Silk-cotton blend','Concealed zip','Dry clean recommended']},
+
+    {id:17, cat:'traditional', name:'Handloom Cotton Kurta', price:1600, old:1900, rating:4.6, reviews:88, pattern:'stripe', g:['#DCBE79','#0B1E3D'], badge:null, desc:'A relaxed-fit handloom cotton kurta with mother-of-pearl buttons and side slits.', details:['100% handloom cotton','Relaxed regular fit','Machine washable','Available S–XXL']},
+    {id:18, cat:'traditional', name:'Silk Dhoti-Kurta Set', price:4200, old:4900, rating:4.8, reviews:64, pattern:'weave', g:['#C6A15B','#5B1F32'], badge:'Limited', desc:'A festive silk dhoti-kurta set with gold zari trim, tailored for weddings and celebrations.', details:['Pure silk blend','Dhoti + kurta set','Gold zari trim','Dry clean only']},
+    {id:19, cat:'traditional', name:'Block Print Angrakha', price:2350, old:null, rating:4.5, reviews:45, pattern:'floral', g:['#E9C9C4','#42331D'], badge:'New', desc:'An angrakha-style cotton kurta with hand block-printed panels and tie-up closures.', details:['100% cotton','Angrakha silhouette','Hand block printed','Available S–XXL']},
+    {id:20, cat:'traditional', name:'Cotton Dupatta with Zari', price:980,  old:1150, rating:4.3, reviews:29, pattern:'dot', g:['#F3E6C8','#C6A15B'], badge:null, desc:'A soft cotton dupatta finished with a fine zari border, versatile for daily and festive wear.', details:['2.5m length','Cotton with zari border','Lightweight drape','Hand wash']},
+  ];
+
+  const REVIEW_POOL = [
+    {name:'Ananya R.', text:'The fabric quality exceeded my expectations — the colours are richer in person.'},
+    {name:'Rohit M.', text:'Delivery was quick and the packaging felt genuinely premium.'},
+    {name:'Priya S.', text:'Exactly as described. Will definitely be ordering more for my tailor.'},
+    {name:'Kabir A.', text:'The drape and texture feel authentic, not mass-produced at all.'},
+    {name:'Meera T.', text:'Customer support helped me pick the right shade — lovely experience.'},
+  ];
+
+  /* ---------- State ---------- */
+  const state = {
+    cart: [],      // {id, qty}
+    wishlist: [],  // [id]
+    user: null,
+    filters: { cat:'all', search:'', sort:'featured', maxPrice:8000 },
+    qv: { id:null, qty:1, rotY:0 },
+  };
+
+  const getProduct = id => PRODUCTS.find(p => p.id === id);
+
+  /* ---------- Swatch pattern styling ---------- */
+  function patternOverlay(pattern){
+    switch(pattern){
+      case 'dot':    return "radial-gradient(circle, rgba(255,255,255,0.35) 1.5px, transparent 1.6px)"; 
+      case 'stripe': return "repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0 3px, transparent 3px 14px)";
+      case 'floral': return "radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3) 0 6px, transparent 7px), radial-gradient(circle at 70% 60%, rgba(255,255,255,0.22) 0 5px, transparent 6px)";
+      case 'weave':  return "repeating-linear-gradient(45deg, rgba(255,255,255,0.18) 0 2px, transparent 2px 10px), repeating-linear-gradient(-45deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 10px)";
+      default: return "none";
+    }
+  }
+  function swatchStyleAttr(p, size){
+    const bgSize = size === 'sm' ? '10px 10px' : '16px 16px';
+    return `background-image:${patternOverlay(p.pattern)}, linear-gradient(135deg, ${p.g[0]}, ${p.g[1]}); background-size:${bgSize}, cover;`;
+  }
+
+  /* ============================================================
+     RENDER: Mega menu
+     ============================================================ */
+  function renderMegaMenu(){
+    const panel = $('.mega-panel');
+    panel.innerHTML = CATEGORIES.map(c => `
+      <a href="#products" data-filter-link="${c.key}" class="cat-link group block">
+        <div class="w-full aspect-square rounded-xl mb-3 relative overflow-hidden" style="background-image:linear-gradient(135deg, ${c.g[0]}, ${c.g[1]})">
+          <div class="absolute inset-0 opacity-40" style="background-image:${patternOverlay('weave')}; background-size:14px 14px;"></div>
+          <div class="absolute inset-0 bg-navy/0 group-hover:bg-navy/10 transition"></div>
+        </div>
+        <div class="text-navy text-sm font-medium group-hover:text-gold transition">${c.label}</div>
+        <div class="text-navy/40 text-xs mt-0.5">${c.blurb}</div>
+      </a>
+    `).join('');
+  }
+
+  /* ============================================================
+     RENDER: Category showcase
+     ============================================================ */
+  function renderCategoryGrid(){
+    const grid = $('#categoryGrid');
+    grid.innerHTML = CATEGORIES.map((c,i) => `
+      <a href="#products" data-filter-link="${c.key}" class="cat-link reveal tilt-wrap group">
+        <div class="tilt-card relative rounded-2xl overflow-hidden aspect-[3/4] shadow-sm" style="background-image:linear-gradient(160deg, ${c.g[0]}, ${c.g[1]})">
+          <div class="absolute inset-0 opacity-30" style="background-image:${patternOverlay('weave')}; background-size:16px 16px;"></div>
+          <div class="shine"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-navy/80 to-transparent">
+            <div class="font-display text-xl text-ivory">${c.label}</div>
+            <div class="text-ivory/70 text-xs mt-1">${c.blurb}</div>
+          </div>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  /* ============================================================
+     STARS
+     ============================================================ */
+  function starsHTML(rating){
+    const full = Math.floor(rating);
+    const half = rating - full >= 0.5;
+    let out = '';
+    for(let i=0;i<5;i++){
+      if(i < full) out += '★';
+      else if(i === full && half) out += '⯨';
+      else out += '☆';
+    }
+    return `<span class="star tracking-tight">${out}</span>`;
+  }
+
+  /* ============================================================
+     RENDER: Filter chips
+     ============================================================ */
+  function renderChips(){
+    const row = $('#chipRow');
+    const all = [{key:'all', label:'All'}, ...CATEGORIES.map(c=>({key:c.key, label:c.label}))];
+    row.innerHTML = all.map(c => `
+      <button data-chip="${c.key}" class="chip px-4 py-2 rounded-full text-xs font-medium border transition
+        ${state.filters.cat===c.key ? 'bg-navy text-ivory border-navy' : 'bg-white text-navy/60 border-navy/15 hover:border-navy/40'}">
+        ${c.label}
+      </button>
+    `).join('');
+  }
+
+  /* ============================================================
+     RENDER: Product grid
+     ============================================================ */
+  function getFilteredProducts(){
+    let list = PRODUCTS.filter(p => {
+      const matchCat = state.filters.cat === 'all' || p.cat === state.filters.cat;
+      const matchSearch = !state.filters.search || p.name.toLowerCase().includes(state.filters.search) || catLabel(p.cat).toLowerCase().includes(state.filters.search);
+      const matchPrice = p.price <= state.filters.maxPrice;
+      return matchCat && matchSearch && matchPrice;
+    });
+    switch(state.filters.sort){
+      case 'lowhigh': list.sort((a,b)=>a.price-b.price); break;
+      case 'highlow': list.sort((a,b)=>b.price-a.price); break;
+      case 'rating':  list.sort((a,b)=>b.rating-a.rating); break;
+      default: break;
+    }
+    return list;
+  }
+
+  function productCardHTML(p){
+    const inWish = state.wishlist.includes(p.id);
+    return `
+    <div class="reveal tilt-wrap group" data-card="${p.id}">
+      <div class="tilt-card bg-white rounded-2xl overflow-hidden border border-navy/5">
+        <div class="swatch aspect-[4/5] relative cursor-pointer" data-action="quickview" data-id="${p.id}" style="${swatchStyleAttr(p,'lg')}">
+          <div class="swatch-img absolute inset-0"></div>
+          <div class="shine"></div>
+          ${p.badge ? `<span class="absolute top-3 left-3 bg-navy text-gold text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full">${p.badge}</span>` : ''}
+          <button data-action="wishlist" data-id="${p.id}" class="wish-toggle absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center transition hover:scale-110">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="${inWish ? '#C6A15B' : 'none'}"><path d="M12 20s-7-4.35-9.5-8.8C.7 7.6 2.4 4 6 4c2 0 3.4 1 6 3.4C14.6 5 16 4 18 4c3.6 0 5.3 3.6 3.5 7.2C19 15.65 12 20 12 20z" stroke="#0B1E3D" stroke-width="1.4"/></svg>
+          </button>
+          <div class="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition">
+            <button data-action="addcart" data-id="${p.id}" class="w-full bg-navy/90 backdrop-blur text-ivory text-xs tracking-wide py-2.5 rounded-full hover:bg-navy">Add to Bag</button>
+          </div>
+        </div>
+        <div class="p-2.5 sm:p-4">
+          <div class="text-[8px] sm:text-[10px] tracking-[0.15em] uppercase text-gold/80 mb-1 truncate">${catLabel(p.cat)}</div>
+          <h3 class="font-display text-sm sm:text-lg text-navy leading-snug mb-1 cursor-pointer truncate" data-action="quickview" data-id="${p.id}">${p.name}</h3>
+          <div class="flex items-center gap-1.5 text-[10px] sm:text-xs text-navy/50 mb-2">${starsHTML(p.rating)} <span>${p.rating} (${p.reviews})</span></div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-display text-sm sm:text-xl text-navy">${fmt(p.price)}</span>
+            ${p.old ? `<span class="text-[10px] sm:text-xs text-navy/35 line-through">${fmt(p.old)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderProducts(){
+    const list = getFilteredProducts();
+    const grid = $('#productGrid');
+    const empty = $('#noResults');
+    grid.innerHTML = list.map(productCardHTML).join('');
+    empty.classList.toggle('hidden', list.length > 0);
+    initTilt('.tilt-card');
+    revealNow(grid);
+  }
+
+  /* ============================================================
+     Scroll reveal (used for elements added dynamically)
+     ============================================================ */
+  function revealNow(container){
+    const els = $$('.reveal', container);
+    if(window.gsap){
+      gsap.to(els, { opacity:1, y:0, duration:0.7, stagger:0.06, ease:'power2.out' });
+    } else {
+      els.forEach(e => { e.style.opacity = 1; e.style.transform='none'; });
+    }
+  }
+
+  /* ============================================================
+     TOAST NOTIFICATIONS
+     ============================================================ */
+  function playChime(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [880, 1175];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + i*0.09);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + i*0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i*0.09 + 0.35);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + i*0.09);
+        osc.stop(ctx.currentTime + i*0.09 + 0.4);
+      });
+    }catch(e){ /* audio not available */ }
+  }
+
+  function playOrderSuccessSound(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [660, 880, 1320];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + i*0.12);
+        gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i*0.12 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i*0.12 + 0.5);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + i*0.12);
+        osc.stop(ctx.currentTime + i*0.12 + 0.55);
+      });
+    }catch(e){ /* audio not available */ }
+  }
+
+  function showToast({title, message, product, qty}){
+    const wrap = $('#toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `
+      ${product ? `<div class="w-14 h-14 rounded-lg shrink-0 relative overflow-hidden" style="${swatchStyleAttr(product,'sm')}"></div>` : `<div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center shrink-0 text-gold">✓</div>`}
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-navy">${title}</div>
+        ${message ? `<div class="text-xs text-navy/55 mt-0.5">${message}</div>` : ''}
+        ${qty ? `<div class="text-[11px] text-gold mt-1">Qty: ${qty}</div>` : ''}
+      </div>
+      <button class="text-navy/30 hover:text-navy self-start text-lg leading-none">&times;</button>
+      <div class="bar"></div>
+    `;
+    wrap.appendChild(el);
+    requestAnimationFrame(()=> el.classList.add('show'));
+    const remove = () => { el.classList.remove('show'); setTimeout(()=> el.remove(), 500); };
+    el.querySelector('button').addEventListener('click', remove);
+    setTimeout(remove, 4000);
+  }
+
+  /* ============================================================
+     CART
+     ============================================================ */
+  function addToCart(id, qty=1){
+    const existing = state.cart.find(i => i.id === id);
+    if(existing) existing.qty += qty; else state.cart.push({id, qty});
+    updateCartUI();
+    const p = getProduct(id);
+    showToast({ title:'Added to your bag', message:p.name, product:p, qty });
+    playChime();
+    bounce('#cartBtn');
+  }
+  function removeFromCart(id){ state.cart = state.cart.filter(i => i.id !== id); updateCartUI(); }
+  function changeCartQty(id, delta){
+    const item = state.cart.find(i => i.id === id);
+    if(!item) return;
+    item.qty += delta;
+    if(item.qty <= 0) return removeFromCart(id);
+    updateCartUI();
+  }
+  function cartSubtotal(){
+    return state.cart.reduce((sum,i) => sum + getProduct(i.id).price * i.qty, 0);
+  }
+  function cartCount(){
+    return state.cart.reduce((n,i)=> n + i.qty, 0);
+  }
+  function cartItemRow(item){
+    const p = getProduct(item.id);
+    return `
+    <div class="flex gap-3 items-center" data-cartrow="${p.id}">
+      <div class="w-16 h-16 rounded-lg shrink-0" style="${swatchStyleAttr(p,'sm')}"></div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-navy truncate">${p.name}</div>
+        <div class="text-xs text-navy/45">${fmt(p.price)}</div>
+        <div class="flex items-center gap-2 mt-1.5">
+          <button data-cartminus="${p.id}" class="w-6 h-6 border border-navy/15 rounded-full text-xs">−</button>
+          <span class="text-xs w-4 text-center">${item.qty}</span>
+          <button data-cartplus="${p.id}" class="w-6 h-6 border border-navy/15 rounded-full text-xs">+</button>
+        </div>
+      </div>
+      <button data-cartremove="${p.id}" class="text-navy/30 hover:text-navy text-sm">Remove</button>
+    </div>`;
+  }
+  function updateCartUI(){
+    const countEl = $('#cartCount');
+    countEl.textContent = cartCount();
+    countEl.classList.remove('pop'); void countEl.offsetWidth; countEl.classList.add('pop');
+    $('#cartItems').innerHTML = state.cart.length
+      ? state.cart.map(cartItemRow).join('')
+      : `<p class="text-center text-navy/40 text-sm py-10">Your bag is empty. Start weaving your order.</p>`;
+    $('#cartSubtotal').textContent = fmt(cartSubtotal());
+  }
+
+  /* ============================================================
+     WISHLIST
+     ============================================================ */
+  function toggleWishlist(id){
+    const idx = state.wishlist.indexOf(id);
+    if(idx > -1){ state.wishlist.splice(idx,1); showToast({title:'Removed from wishlist'}); }
+    else { state.wishlist.push(id); showToast({title:'Added to wishlist', message:getProduct(id).name, product:getProduct(id)}); }
+    updateWishlistUI();
+    renderProducts();
+  }
+  function wishItemRow(id){
+    const p = getProduct(id);
+    return `
+    <div class="flex gap-3 items-center">
+      <div class="w-16 h-16 rounded-lg shrink-0" style="${swatchStyleAttr(p,'sm')}"></div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-navy truncate">${p.name}</div>
+        <div class="text-xs text-navy/45">${fmt(p.price)}</div>
+      </div>
+      <button data-action="addcart" data-id="${p.id}" class="text-xs text-gold border border-gold rounded-full px-3 py-1.5">Add</button>
+    </div>`;
+  }
+  function updateWishlistUI(){
+    const countEl = $('#wishlistCount');
+    countEl.textContent = state.wishlist.length;
+    countEl.classList.remove('pop'); void countEl.offsetWidth; countEl.classList.add('pop');
+    $('#wishItems').innerHTML = state.wishlist.length
+      ? state.wishlist.map(wishItemRow).join('')
+      : `<p class="text-center text-navy/40 text-sm py-10">No favourites yet — tap the heart on any fabric.</p>`;
+  }
+  function bounce(sel){
+    const el = $(sel);
+    el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
+  }
+
+  /* ============================================================
+     Drawers / Modals
+     ============================================================ */
+  function openDrawer(name){
+    $('#'+name+'Drawer').classList.add('open');
+    $('#'+name+'Overlay').classList.add('open');
+  }
+  function closeDrawer(name){
+    $('#'+name+'Drawer').classList.remove('open');
+    $('#'+name+'Overlay').classList.remove('open');
+  }
+  function openModal(id){ $('#'+id).classList.add('open'); }
+  function closeModal(id){ $('#'+id).classList.remove('open'); }
+
+  /* ============================================================
+     Magnetic buttons
+     ============================================================ */
+  function initMagnetic(){
+    $$('.magnetic').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width/2;
+        const y = e.clientY - r.top - r.height/2;
+        btn.style.transform = `translate(${x*0.28}px, ${y*0.35}px)`;
+      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate(0,0)'; });
+    });
+  }
+
+  /* ============================================================
+     3D tilt product cards
+     ============================================================ */
+  function initTilt(selector){
+    $$(selector).forEach(card => {
+      const wrap = card.closest('.tilt-wrap') || card;
+      wrap.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (py - 0.5) * -10;
+        const ry = (px - 0.5) * 10;
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      });
+      wrap.addEventListener('mouseleave', () => { card.style.transform = 'rotateX(0) rotateY(0) translateY(0)'; });
+    });
+  }
+
+  /* ============================================================
+     QUICK VIEW MODAL
+     ============================================================ */
+  function reviewsForProduct(p){
+    const n = Math.min(3, REVIEW_POOL.length);
+    let out = '';
+    for(let i=0;i<n;i++){
+      const r = REVIEW_POOL[(p.id + i) % REVIEW_POOL.length];
+      out += `
+      <div class="border-b border-navy/5 pb-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-navy">${r.name}</span>
+          <span class="text-xs">${starsHTML(4 + (i%2===0?1:0)*0 + (p.rating>4.5?1:0)*0 + 1 - 1)}</span>
+        </div>
+        <p class="text-xs text-navy/55 mt-1 leading-relaxed">${r.text}</p>
+      </div>`;
+    }
+    return out;
+  }
+
+  function openQuickView(id){
+    const p = getProduct(id);
+    state.qv = { id, qty:1, rotY:0 };
+    $('#qvCategory').textContent = catLabel(p.cat);
+    $('#qvName').textContent = p.name;
+    $('#qvRating').innerHTML = `${starsHTML(p.rating)} <span class="text-navy/50">${p.rating} · ${p.reviews} reviews</span>`;
+    $('#qvPrice').textContent = fmt(p.price);
+    $('#qvOldPrice').textContent = p.old ? fmt(p.old) : '';
+    $('#qvDesc').textContent = p.desc;
+    $('#qvDetails').innerHTML = p.details.map(d => `<li>${d}</li>`).join('');
+    $('#qvQty').textContent = '1';
+    const sw = $('#qvSwatch');
+    sw.style.cssText = swatchStyleAttr(p,'lg');
+    sw.innerHTML = '<div class="shine"></div>';
+    $('#qvPaneReviews').innerHTML = reviewsForProduct(p);
+    updateQvWishIcon();
+    // reset tabs
+    $$('.qv-tab').forEach(t=>t.classList.remove('border-gold','text-navy'));
+    $$('.qv-tab').forEach(t=>t.classList.add('border-transparent','text-navy/40'));
+    $('[data-qvtab="desc"]').classList.add('border-gold','text-navy');
+    $('[data-qvtab="desc"]').classList.remove('border-transparent','text-navy/40');
+    $('#qvPaneDetails').classList.remove('hidden');
+    $('#qvPaneReviews').classList.add('hidden');
+    openModal('quickViewModal');
+  }
+  function updateQvWishIcon(){
+    const inWish = state.wishlist.includes(state.qv.id);
+    $('#qvWishBtn').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="${inWish?'#C6A15B':'none'}"><path d="M12 20s-7-4.35-9.5-8.8C.7 7.6 2.4 4 6 4c2 0 3.4 1 6 3.4C14.6 5 16 4 18 4c3.6 0 5.3 3.6 3.5 7.2C19 15.65 12 20 12 20z" stroke="#0B1E3D" stroke-width="1.6"/></svg>`;
+  }
+
+  function initQuickViewInteractions(){
+    $('#qvMinus').addEventListener('click', () => {
+      state.qv.qty = Math.max(1, state.qv.qty - 1);
+      $('#qvQty').textContent = state.qv.qty;
+    });
+    $('#qvPlus').addEventListener('click', () => {
+      state.qv.qty += 1;
+      $('#qvQty').textContent = state.qv.qty;
+    });
+    $('#qvAddCart').addEventListener('click', () => {
+      addToCart(state.qv.id, state.qv.qty);
+      closeModal('quickViewModal');
+    });
+    $('#qvWishBtn').addEventListener('click', () => {
+      toggleWishlist(state.qv.id);
+      updateQvWishIcon();
+    });
+    $$('.qv-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        $$('.qv-tab').forEach(t => { t.classList.remove('border-gold','text-navy'); t.classList.add('border-transparent','text-navy/40'); });
+        tab.classList.add('border-gold','text-navy'); tab.classList.remove('border-transparent','text-navy/40');
+        const which = tab.dataset.qvtab;
+        $('#qvPaneDetails').classList.toggle('hidden', which !== 'desc');
+        $('#qvPaneReviews').classList.toggle('hidden', which !== 'reviews');
+      });
+    });
+    // interactive 3D fabric preview — drag to rotate
+    const preview = $('#qvPreview');
+    const inner = $('#qvSwatch');
+    let dragging = false, startX = 0, startRot = 0;
+    const setRot = (deg) => { inner.style.transform = `rotateY(${deg}deg)`; };
+    preview.addEventListener('mousedown', e => { dragging = true; startX = e.clientX; startRot = state.qv.rotY; preview.style.cursor='grabbing'; });
+    window.addEventListener('mousemove', e => {
+      if(!dragging) return;
+      const dx = e.clientX - startX;
+      state.qv.rotY = startRot + dx * 0.4;
+      setRot(state.qv.rotY);
+    });
+    window.addEventListener('mouseup', () => { dragging = false; preview.style.cursor='grab'; });
+    preview.addEventListener('mousemove', e => {
+      if(dragging) return;
+      const r = preview.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      setRot(px * 18);
+    });
+    preview.addEventListener('mouseleave', () => { if(!dragging) setRot(0); });
+    // touch support
+    preview.addEventListener('touchstart', e => { dragging = true; startX = e.touches[0].clientX; startRot = state.qv.rotY; });
+    preview.addEventListener('touchmove', e => {
+      if(!dragging) return;
+      const dx = e.touches[0].clientX - startX;
+      state.qv.rotY = startRot + dx * 0.4;
+      setRot(state.qv.rotY);
+    });
+    preview.addEventListener('touchend', () => { dragging = false; });
+  }
+
+  /* ============================================================
+     TESTIMONIALS CAROUSEL
+     ============================================================ */
+  const TESTIMONIALS = [
+    {name:'Ishita Verma', role:'Mumbai', text:"The Banarasi saree I ordered for my sister's wedding was beyond stunning — the zari work is museum quality.", rating:5},
+    {name:'Farhan Sheikh', role:'Bengaluru', text:'Finally a fabric store that treats cotton with the same care as silk. My kurta shirting order arrived flawless.', rating:5},
+    {name:'Divya Nair', role:'Kochi', text:'Ordered bedsheets and cushion covers for my new home — the block print detailing is gorgeous in person.', rating:4},
+    {name:'Arjun Malhotra', role:'Delhi', text:'The checkout was smooth and the order tracking updates kept me informed the whole way through.', rating:5},
+    {name:'Sana Kapoor', role:'Pune', text:'Customer support helped me choose between two silk shades over chat — genuinely thoughtful service.', rating:5},
+  ];
+  let testiIndex = 0;
+  function renderTestimonials(){
+    const track = $('#testiTrack');
+    track.innerHTML = TESTIMONIALS.map(t => `
+      <div class="w-full shrink-0 px-2">
+        <div class="bg-white rounded-2xl p-8 md:p-10 text-center shadow-sm border border-navy/5">
+          <div class="flex justify-center mb-4 text-lg">${starsHTML(t.rating)}</div>
+          <p class="font-display text-xl md:text-2xl text-navy italic leading-snug mb-6">"${t.text}"</p>
+          <div class="text-sm font-medium text-navy">${t.name}</div>
+          <div class="text-xs text-navy/45">${t.role}</div>
+        </div>
+      </div>
+    `).join('');
+    $('#testiDots').innerHTML = TESTIMONIALS.map((_,i) => `<button data-dot="${i}" class="w-2 h-2 rounded-full ${i===0?'bg-gold':'bg-navy/15'} transition"></button>`).join('');
+    updateTesti();
+  }
+  function updateTesti(){
+    $('#testiTrack').style.transform = `translateX(-${testiIndex * 100}%)`;
+    $$('#testiDots button').forEach((d,i) => d.classList.toggle('bg-gold', i===testiIndex) || d.classList.toggle('bg-navy/15', i!==testiIndex));
+  }
+  function testiGo(delta){
+    testiIndex = (testiIndex + delta + TESTIMONIALS.length) % TESTIMONIALS.length;
+    updateTesti();
+  }
+  let testiTimer = setInterval(()=>testiGo(1), 5500);
+  function resetTestiTimer(){ clearInterval(testiTimer); testiTimer = setInterval(()=>testiGo(1), 5500); }
+
+  /* ============================================================
+     CHECKOUT
+     ============================================================ */
+  function coGoStep(step){
+    $$('.co-step').forEach((el,i) => el.classList.toggle('hidden', i !== step-1));
+    $$('.step-dot').forEach(d => d.classList.toggle('active', Number(d.dataset.step) <= step));
+    if(step === 3) renderCheckoutReview();
+  }
+  function renderCheckoutReview(){
+    $('#coReviewItems').innerHTML = state.cart.map(i => {
+      const p = getProduct(i.id);
+      return `<div class="flex justify-between text-sm text-navy/70"><span>${p.name} × ${i.qty}</span><span>${fmt(p.price*i.qty)}</span></div>`;
+    }).join('') || '<p class="text-sm text-navy/40">Your bag is empty.</p>';
+    const sub = cartSubtotal();
+    $('#coSubtotal').textContent = fmt(sub);
+    $('#coTotal').textContent = fmt(sub + (sub>0?99:0));
+  }
+  function placeOrder(){
+    $('#placeOrderBtn').textContent = 'Processing…';
+    $('#placeOrderBtn').disabled = true;
+    setTimeout(() => {
+      $$('.co-step').forEach(el => el.classList.add('hidden'));
+      $('#checkoutSteps').classList.add('hidden');
+      $('#coSuccess').classList.remove('hidden');
+      const check = $('#successCheck');
+      check.style.transition = 'stroke-dashoffset .8s ease';
+      requestAnimationFrame(()=> check.style.strokeDashoffset = 0);
+      showToast({title:'Order placed successfully', message:'Thank you for shopping with SUTRA.'});
+      playOrderSuccessSound();
+      maybeNotify('Order Confirmed 🧵', 'Your SUTRA order has been placed and is being hand-packed.');
+      state.cart = [];
+      updateCartUI();
+      $('#placeOrderBtn').textContent = 'Place Order';
+      $('#placeOrderBtn').disabled = false;
+    }, 1400);
+  }
+
+  /* ============================================================
+     PUSH NOTIFICATIONS (demo)
+     ============================================================ */
+  function maybeNotify(title, body){
+    if('Notification' in window && Notification.permission === 'granted'){
+      try{ new Notification(title, { body, icon: '' }); }catch(e){}
+    }
+  }
+  function initNotifyBtn(){
+    $('#notifyBtn').addEventListener('click', () => {
+      if(!('Notification' in window)){
+        showToast({title:'Notifications not supported', message:'Your browser does not support this feature.'});
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if(perm === 'granted'){
+          showToast({title:'Offer notifications enabled', message:"We'll let you know about festive sales."});
+          setTimeout(()=> maybeNotify('SUTRA Festive Sale ✨','Up to 30% off handloom silk sarees this week.'), 2500);
+        } else {
+          showToast({title:'Notifications blocked', message:'Enable them anytime from your browser settings.'});
+        }
+      });
+    });
+  }
+
+  /* ============================================================
+     AUTH (demo, in-memory)
+     ============================================================ */
+  function initAuth(){
+    $$('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        $$('.auth-tab').forEach(t => { t.classList.remove('border-gold','text-navy'); t.classList.add('border-transparent','text-navy/40'); });
+        tab.classList.add('border-gold','text-navy'); tab.classList.remove('border-transparent','text-navy/40');
+        const which = tab.dataset.authtab;
+        $('#loginForm').classList.toggle('hidden', which !== 'login');
+        $('#registerForm').classList.toggle('hidden', which !== 'register');
+      });
+    });
+    $('#loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.user = { name: e.target[0].value.split('@')[0] };
+      showToast({title:'Welcome back', message:`Signed in as ${state.user.name}`});
+      closeModal('authModal');
+    });
+    // live-filter: name field accepts letters/spaces only, phone field accepts digits only
+    $('#regName').addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/[^A-Za-z ]/g, '');
+    });
+    $('#regPhone').addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,10);
+    });
+
+    // checkout: letters-only fields
+    ['coName','coCity','coState'].forEach(id => {
+      const el = $('#'+id);
+      if(el) el.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, ''); });
+    });
+    // checkout: digits-only fields
+    $('#coPhone')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,10); });
+    $('#coPin')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,6); });
+    $('#coCardNumber')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,16); });
+    $('#coCvv')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,3); });
+    // checkout: expiry auto-formats as MM/YY, digits only
+    $('#coExpiry')?.addEventListener('input', e => {
+      let v = e.target.value.replace(/[^0-9]/g, '').slice(0,4);
+      if(v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+      e.target.value = v;
+    });
+
+    function showFieldError(input, show){
+      const msg = input.parentElement.querySelector('.errMsg');
+      if(msg) msg.classList.toggle('hidden', !show);
+      input.classList.toggle('border-red-400', show);
+    }
+
+    $('#registerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const nameEl = $('#regName'), phoneEl = $('#regPhone'), emailEl = $('#regEmail'), passEl = $('#regPassword');
+      const nameOk  = /^[A-Za-z ]+$/.test(nameEl.value.trim()) && nameEl.value.trim().length > 0;
+      const phoneOk = /^[0-9]{10}$/.test(phoneEl.value.trim());
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+      const passOk  = passEl.value.length >= 6;
+
+      showFieldError(nameEl, !nameOk);
+      showFieldError(phoneEl, !phoneOk);
+      showFieldError(emailEl, !emailOk);
+      showFieldError(passEl, !passOk);
+
+      if(!nameOk || !phoneOk || !emailOk || !passOk){
+        showToast({title:'Please fix the highlighted fields', message:'Check name, phone, email and password.'});
+        return;
+      }
+
+      // "store" the account (in-memory demo — no real backend/database)
+      state.user = { name: nameEl.value.trim(), phone: phoneEl.value.trim(), email: emailEl.value.trim() };
+      showToast({title:'Account created', message:`Welcome to SUTRA, ${state.user.name}!`});
+      e.target.reset();
+      closeModal('authModal');
+    });
+  }
+
+  /* ============================================================
+     ANIMATED COUNTERS
+     ============================================================ */
+  function animateCounters(){
+    $$('#stats [data-count]').forEach(el => {
+      const target = Number(el.dataset.count);
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target, duration: 2.2, ease:'power2.out',
+        onUpdate: () => el.textContent = Math.floor(obj.val).toLocaleString('en-IN'),
+        scrollTrigger: { trigger: '#stats', start: 'top 80%', once: true }
+      });
+    });
+  }
+
+  /* ============================================================
+     SEARCH
+     ============================================================ */
+  function doSearch(term){
+    state.filters.search = term.trim().toLowerCase();
+    renderProducts();
+    document.querySelector('#products').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function renderSuggestions(term){
+    const box = $('#searchSuggest');
+    if(!term){ box.classList.add('hidden'); box.innerHTML=''; return; }
+    const t = term.toLowerCase();
+    const matches = PRODUCTS.filter(p => p.name.toLowerCase().includes(t) || catLabel(p.cat).toLowerCase().includes(t)).slice(0,5);
+    if(!matches.length){ box.classList.add('hidden'); box.innerHTML=''; return; }
+    box.innerHTML = matches.map(p => `
+      <button data-suggest="${p.id}" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-ivory text-left">
+        <div class="w-9 h-9 rounded-md shrink-0" style="${swatchStyleAttr(p,'sm')}"></div>
+        <div class="min-w-0">
+          <div class="text-sm text-navy truncate">${p.name}</div>
+          <div class="text-xs text-navy/40">${catLabel(p.cat)} · ${fmt(p.price)}</div>
+        </div>
+      </button>
+    `).join('');
+    box.classList.remove('hidden');
+  }
+
+  /* ============================================================
+     HERO WEAVE (decorative SVG threads)
+     ============================================================ */
+  function drawHeroWeave(){
+    const g = $('#heroWeave');
+    if(!g) return;
+    let paths = '';
+    for(let i=0;i<6;i++){
+      const y = 90 + i*40;
+      paths += `<path d="M40,${y} C120,${y-30} 300,${y+30} 380,${y}" stroke-opacity="${0.15 + i*0.08}"/>`;
+    }
+    g.innerHTML = paths;
+  }
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderMegaMenu();
+    renderCategoryGrid();
+    renderChips();
+    renderProducts();
+    renderTestimonials();
+    updateCartUI();
+    updateWishlistUI();
+    drawHeroWeave();
+    initQuickViewInteractions();
+    initAuth();
+    initNotifyBtn();
+    initMagnetic();
+
+    if(window.gsap && window.ScrollTrigger){
+      gsap.registerPlugin(ScrollTrigger);
+      // generic reveal for all static .reveal elements present at load
+      $$('.reveal').forEach(el => {
+        gsap.to(el, {
+          opacity:1, y:0, duration:0.8, ease:'power2.out',
+          scrollTrigger:{ trigger: el, start:'top 88%' }
+        });
+      });
+      animateCounters();
+      // parallax hero layers
+      gsap.to('#heroLayer1', { y: 120, scrollTrigger:{ trigger:'#home', start:'top top', end:'bottom top', scrub:1 } });
+      gsap.to('#heroLayer2', { y: -80, scrollTrigger:{ trigger:'#home', start:'top top', end:'bottom top', scrub:1 } });
+      gsap.to('#heroDrape', { y: 60, scrollTrigger:{ trigger:'#home', start:'top top', end:'bottom top', scrub:1 } });
+      gsap.to('#parallaxBand', { backgroundPosition: '200px 0', scrollTrigger:{ trigger:'#parallaxBand', scrub:1 } });
+    } else {
+      $$('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+    }
+
+    /* ---- Header solid-on-scroll ---- */
+    const header = $('#siteHeader');
+    const onScroll = () => {
+      header.classList.toggle('solid', window.scrollY > 60);
+      $('#backToTop').classList.toggle('opacity-0', window.scrollY < 400);
+      $('#backToTop').classList.toggle('pointer-events-none', window.scrollY < 400);
+    };
+    window.addEventListener('scroll', onScroll);
+    onScroll();
+
+    /* ---- Cursor glow (lerped) ---- */
+    let mx=window.innerWidth/2, my=window.innerHeight/2, gx=mx, gy=my;
+    window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function loop(){
+      gx += (mx-gx)*0.12; gy += (my-gy)*0.12;
+      const glow = $('#cursorGlow');
+      if(glow) glow.style.transform = `translate(${gx}px, ${gy}px) translate(-50%,-50%)`;
+      requestAnimationFrame(loop);
+    })();
+
+    /* ---- Loader hide ---- */
+    window.addEventListener('load', () => {
+      setTimeout(() => $('#loader').classList.add('hide'), 900);
+    });
+    setTimeout(() => $('#loader').classList.add('hide'), 3500); // fallback
+
+    /* ---- Delegated clicks ---- */
+    document.body.addEventListener('click', e => {
+      const actionEl = e.target.closest('[data-action]');
+      if(actionEl){
+        const id = Number(actionEl.dataset.id);
+        const action = actionEl.dataset.action;
+        if(action === 'addcart') addToCart(id, 1);
+        if(action === 'wishlist') toggleWishlist(id);
+        if(action === 'quickview') openQuickView(id);
+        e.preventDefault();
+        return;
+      }
+      const filterLink = e.target.closest('[data-filter-link]');
+      if(filterLink){
+        e.preventDefault();
+        state.filters.cat = filterLink.dataset.filterLink;
+        renderChips();
+        renderProducts();
+        closeMobileNav();
+        $('#products').scrollIntoView({behavior:'smooth', block:'start'});
+        return;
+      }
+      const chip = e.target.closest('[data-chip]');
+      if(chip){ state.filters.cat = chip.dataset.chip; renderChips(); renderProducts(); return; }
+
+      const scrollBtn = e.target.closest('[data-scroll]');
+      if(scrollBtn){ e.preventDefault(); $(scrollBtn.dataset.scroll).scrollIntoView({behavior:'smooth'}); return; }
+
+      const closeBtn = e.target.closest('[data-close]');
+      if(closeBtn){
+        const target = closeBtn.dataset.close;
+        if(target === 'cart') closeDrawer('cart');
+        else if(target === 'wish') closeDrawer('wish');
+        else closeModal(target === 'auth' ? 'authModal' : target === 'quickview' ? 'quickViewModal' : 'checkoutModal');
+        return;
+      }
+
+      if(e.target.closest('#cartBtn')) { openDrawer('cart'); return; }
+      if(e.target.closest('#wishlistBtn')) { openDrawer('wish'); return; }
+      if(e.target.closest('#accountBtn')) { openModal('authModal'); return; }
+      if(e.target.closest('#checkoutOpenBtn')) {
+        if(!state.cart.length){ showToast({title:'Your bag is empty', message:'Add a fabric before checking out.'}); return; }
+        closeDrawer('cart'); openModal('checkoutModal');
+        $('#coSuccess').classList.add('hidden'); $('#checkoutSteps').classList.remove('hidden');
+        coGoStep(1);
+        return;
+      }
+
+      const suggest = e.target.closest('[data-suggest]');
+      if(suggest){ openQuickView(Number(suggest.dataset.suggest)); $('#searchSuggest').classList.add('hidden'); $('#searchInput').value=''; return; }
+
+      if(e.target.closest('[data-cartplus]')) changeCartQty(Number(e.target.closest('[data-cartplus]').dataset.cartplus), 1);
+      if(e.target.closest('[data-cartminus]')) changeCartQty(Number(e.target.closest('[data-cartminus]').dataset.cartminus), -1);
+      if(e.target.closest('[data-cartremove]')) removeFromCart(Number(e.target.closest('[data-cartremove]').dataset.cartremove));
+
+      if(e.target.closest('#testiPrev')) { testiGo(-1); resetTestiTimer(); }
+      if(e.target.closest('#testiNext')) { testiGo(1); resetTestiTimer(); }
+      const dot = e.target.closest('[data-dot]');
+      if(dot){ testiIndex = Number(dot.dataset.dot); updateTesti(); resetTestiTimer(); }
+
+      if(e.target.closest('.co-next')) coGoStep(Number($('.co-step:not(.hidden)').id.replace('coStep',''))+1);
+      if(e.target.closest('.co-back')) coGoStep(Number($('.co-step:not(.hidden)').id.replace('coStep',''))-1);
+      if(e.target.closest('#placeOrderBtn')) placeOrder();
+
+      if(e.target.closest('#menuBtn')) toggleMobileNav();
+      if(e.target.closest('#mobileSearchBtn')) $('#mobileSearchWrap').classList.toggle('hidden');
+    });
+
+    document.body.addEventListener('mouseover', e => {
+      if(e.target.closest('#cartOverlay')) closeDrawer('cart');
+      if(e.target.closest('#wishOverlay')) closeDrawer('wish');
+    });
+    $('#cartOverlay').addEventListener('click', () => closeDrawer('cart'));
+    $('#wishOverlay').addEventListener('click', () => closeDrawer('wish'));
+
+    /* ---- Filters: search / sort / price ---- */
+    $('#searchInput').addEventListener('input', e => { renderSuggestions(e.target.value); });
+    $('#searchInput').addEventListener('keydown', e => { if(e.key === 'Enter') doSearch(e.target.value); });
+    $('#searchInputMobile').addEventListener('keydown', e => { if(e.key === 'Enter') doSearch(e.target.value); });
+    document.addEventListener('click', e => { if(!e.target.closest('#searchInput') && !e.target.closest('#searchSuggest')) $('#searchSuggest').classList.add('hidden'); });
+    $('#sortSelect').addEventListener('change', e => { state.filters.sort = e.target.value; renderProducts(); });
+    $('#priceRange').addEventListener('input', e => {
+      state.filters.maxPrice = Number(e.target.value);
+      $('#priceLabel').textContent = e.target.value;
+      renderProducts();
+    });
+
+    /* ---- Newsletter ---- */
+    $('#newsletterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      showToast({title:'Subscribed', message:'Welcome to the SUTRA inner circle.'});
+      e.target.reset();
+    });
+
+    /* ---- Mobile nav ---- */
+    window.toggleMobileNav = function(){
+      $('#mobileNav').classList.toggle('translate-x-full');
+    };
+    window.closeMobileNav = function(){
+      $('#mobileNav').classList.add('translate-x-full');
+    };
+  });
+})();
+</script>
+
+</body>
+</html>
